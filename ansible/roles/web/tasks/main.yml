@@ -1,0 +1,23 @@
+- name: Install nginx 
+  yum:
+    name: nginx
+    state: present
+
+- name: create nginx config directly
+  file:
+    path: /etc/nginx/conf.d
+    state: directory
+
+- name: Deploy reverse proxy config
+  template:
+    src: upstrem.conf.j2
+    dest: /etc/nginx/conf.d/upstream.conf
+  notify: restart nginx
+
+- name: Start and enable nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+

@@ -1,0 +1,8 @@
+- name: Configure app servers (Node.js app + RDS)
+  hosts: app
+  become: true
+  roles:
+    - app
+  vars:
+    rds_host: "{{ lookup('env', 'RDS_ENDPOINT') }}"   # set via script
+    rds_password: "{{ lookup('env', 'RDS_PASSWORD') }}"

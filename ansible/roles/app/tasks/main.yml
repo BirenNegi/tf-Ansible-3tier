@@ -1,0 +1,62 @@
+- name: Install Node.js 18
+  shell: curl -sL https://rpm.nodesource.com/setup_18.x | bash -
+
+- name: Install Node.js and npm
+  yum:
+    name: nodejs
+    state: present
+
+- name: Install PM2 globally
+  npm:
+    name: pm2
+    global: yes
+
+- name: Create app directory
+  file:
+    path: /opt/myapp
+    state: directory
+    owner: ec2-user
+    group: ec2-user
+
+- name: Copy server.js
+  copy:
+    src: server.js
+    dest: /opt/myapp/server.js
+    owner: ec2-user
+    group: ec2-user
+
+- name: Copy package.json (dependencies)
+  copy:
+    content: |
+      {
+        "name": "myapp",
+        "dependencies": {
+          "express": "^4.18.2",
+          "mysql2": "^3.0.0"
+        }
+      }
+    dest: /opt/myapp/package.json
+
+- name: Install npm dependencies
+  npm:
+    path: /opt/myapp
+    state: present
+
+- name: Create .env file
+  template:
+    src: env.j2
+    dest: /opt/myapp/.env
+    owner: ec2-user
+
+- name: Start app with PM2
+  command: pm2 start /opt/myapp/server.js --name myapp
+  become_user: ec2-user
+  environment:
+    PATH: "{{ ansible_env.PATH }}"
+  register: pm2_start
+  changed_when: false
+  failed_when: false
+
+- name: Save PM2 process list
+  command: pm2 save
+  become_user: ec2-user

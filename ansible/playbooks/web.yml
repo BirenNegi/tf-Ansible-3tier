@@ -1,0 +1,7 @@
+- name: Configure web server ( nginx + reverse proxy
+  hosts: web
+  become: true
+  roles:
+    - web
+  vars:
+    app_server_ip: "{{ hostvars[groups['app'][0]]['ansible_host'] }}"
